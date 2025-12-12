@@ -1,0 +1,66 @@
+{
+  "name": "sig-kebencanaan-indonesia",
+  "version": "2.0.0",
+  "description": "Sistem Informasi Geografis Kebencanaan Indonesia - Modern disaster management web application",
+  "main": "index.html",
+  "keywords": [
+    "gis",
+    "disaster",
+    "indonesia", 
+    "mapping",
+    "emergency",
+    "leaflet",
+    "responsive",
+    "javascript"
+  ],
+  "author": {
+    "name": "Student Developer",
+    "email": "student@university.edu"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/username/sig-kebencanaan",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/username/sig-kebencanaan.git"
+  },
+  "bugs": {
+    "url": "https://github.com/username/sig-kebencanaan/issues"
+  },
+  "scripts": {
+    "start": "python -m http.server 8080",
+    "dev": "python -m http.server 3000",
+    "serve": "npx serve -s . -p 8080",
+    "build": "echo 'No build process needed for static site'",
+    "test": "echo 'No tests specified'",
+    "lint": "echo 'Add ESLint for code quality'"
+  },
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead",
+    "not ie 11"
+  ],
+  "engines": {
+    "node": ">=14.0.0",
+    "python": ">=3.6.0"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4",
+    "leaflet.markercluster": "^1.5.3"
+  },
+  "devDependencies": {
+    "serve": "^14.0.0"
+  },
+  "config": {
+    "port": 8080,
+    "host": "localhost"
+  },
+  "metadata": {
+    "course": "Sistem Informasi Geografis",
+    "semester": 5,
+    "meeting": 8,
+    "university": "Universitas Indonesia",
+    "created": "2024-12-18",
+    "updated": "2024-12-19"
+  }
+}

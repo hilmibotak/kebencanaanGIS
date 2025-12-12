@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIG Kebencanaan Indonesia - Real Time Disaster Information</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-shield-alt"></i>
+                <h1>SIG Kebencanaan Indonesia</h1>
+            </div>
+            <div class="search-container">
+                <input type="text" id="locationSearch" placeholder="🔍 Cari lokasi bencana..." />
+                <div class="search-suggestions" id="searchSuggestions"></div>
+            </div>
+            <button class="theme-toggle" id="themeToggle" title="Toggle Dark Mode">
+                <i class="fas fa-moon"></i>
+            </button>
+            <nav class="nav">
+                <button class="nav-item active" data-filter="all">
+                    <i class="fas fa-globe"></i>
+                    Semua Bencana
+                </button>
+                <button class="nav-item" data-filter="earthquake">
+                    <i class="fas fa-mountain"></i>
+                    Gempa Bumi
+                </button>
+                <button class="nav-item" data-filter="flood">
+                    <i class="fas fa-water"></i>
+                    Banjir
+                </button>
+                <button class="nav-item" data-filter="volcano">
+                    <i class="fas fa-fire"></i>
+                    Gunung Api
+                </button>
+                <button class="nav-item" data-filter="tsunami">
+                    <i class="fas fa-waves"></i>
+                    Tsunami
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Alert Banner -->
+    <div class="alert-banner" id="alertBanner">
+        <div class="container">
+            <div class="alert-content">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>🚨 SIAGA: Banjir Sumatera 990+ Korban | Semeru Erupsi Status Awas 🌋</span>
+                <button class="alert-close" onclick="closeAlert()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Dashboard Bencana</h2>
+                <div class="summary-stats">
+                    <div class="total-stats">
+                        <span class="stat-item"><strong>12</strong> Total Titik</span>
+                        <span class="stat-separator">•</span>
+                        <span class="stat-item"><strong>8</strong> Lokasi Kritis</span>
+                    </div>
+                </div>
+                <div class="last-update">
+                    <i class="fas fa-clock"></i>
+                    <span>Update: <span id="lastUpdate">11 Des 2025, 15:30 WIB</span></span>
+                </div>
+            </div>
+
+            <!-- Statistics -->
+            <div class="stats-container">
+                <div class="stat-card earthquake">
+                    <div class="stat-icon">
+                        <i class="fas fa-mountain"></i>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-number" id="earthquakeCount">1</div>
+                        <div class="stat-label">Titik Gempa</div>
+                    </div>
+                </div>
+                <div class="stat-card flood">
+                    <div class="stat-icon">
+                        <i class="fas fa-water"></i>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-number" id="floodCount">7</div>
+                        <div class="stat-label">Titik Banjir</div>
+                    </div>
+                </div>
+                <div class="stat-card volcano">
+                    <div class="stat-icon">
+                        <i class="fas fa-fire"></i>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-number" id="volcanoCount">1</div>
+                        <div class="stat-label">Titik Vulkanik</div>
+                    </div>
+                </div>
+                <div class="stat-card landslide">
+                    <div class="stat-icon">
+                        <i class="fas fa-mountain"></i>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-number" id="landslideCount">1</div>
+                        <div class="stat-label">Titik Longsor</div>
+                    </div>
+                </div>
+                <div class="stat-card explosion">
+                    <div class="stat-icon">
+                        <i class="fas fa-bomb"></i>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-number" id="explosionCount">1</div>
+                        <div class="stat-label">Titik Ledakan</div>
+                    </div>
+                </div>
+                <div class="stat-card fire">
+                    <div class="stat-icon">
+                        <i class="fas fa-fire-flame-curved"></i>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-number" id="fireCount">1</div>
+                        <div class="stat-label">Titik Karhutla</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Disasters -->
+            <div class="recent-disasters">
+                <h3>Bencana Terkini</h3>
+                <div class="disaster-list" id="disasterList">
+                    <!-- Dynamic content will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Analytics Panel -->
+            <div class="analytics-panel">
+                <h3><i class="fas fa-chart-pie"></i> Analisis Bencana</h3>
+                <div class="chart-container">
+                    <canvas id="disasterChart" width="300" height="200"></canvas>
+                </div>
+                <div class="trend-summary">
+                    <div class="trend-item">
+                        <span class="trend-label">Trend Minggu Ini:</span>
+                        <span class="trend-value increase">↗️ +23%</span>
+                    </div>
+                    <div class="trend-item">
+                        <span class="trend-label">Daerah Terparah:</span>
+                        <span class="trend-value">Sumatera</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timeline View -->
+            <div class="timeline-panel">
+                <h3><i class="fas fa-clock"></i> Timeline 24 Jam</h3>
+                <div class="timeline-container" id="timelineContainer">
+                    <!-- Dynamic timeline content -->
+                </div>
+            </div>
+
+            <!-- Legend -->
+            <div class="legend">
+                <h3>Legenda</h3>
+                <div class="legend-items">
+                    <div class="legend-item">
+                        <span class="legend-color flood"></span>
+                        <span>Banjir Dahsyat ⭐</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color volcano"></span>
+                        <span>Erupsi Gunung 🌋</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color earthquake"></span>
+                        <span>Gempa Bumi (M6.1)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color landslide"></span>
+                        <span>Tanah Longsor 🏔️</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color explosion"></span>
+                        <span>Ledakan 💥</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color fire"></span>
+                        <span>Karhutla 🔥</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Map Container -->
+        <main class="map-container">
+            <div id="map" class="map"></div>
+            
+            <!-- Map Controls -->
+            <div class="map-controls">
+                <button class="control-btn" onclick="centerMap()" title="Pusat Peta">
+                    <i class="fas fa-crosshairs"></i>
+                </button>
+                <button class="control-btn" onclick="toggleFullscreen()" title="Mode Layar Penuh">
+                    <i class="fas fa-expand"></i>
+                </button>
+                <button class="control-btn" onclick="refreshData()" title="Refresh Data">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
+
+            <!-- Loading Indicator -->
+            <div class="loading" id="loading">
+                <div class="loading-content">
+                    <div class="loading-spinner"></div>
+                    <div class="loading-text">
+                        <h3>Memuat Data Bencana...</h3>
+                        <p>Mengambil informasi terbaru dari BMKG & BNPB</p>
+                        <div class="loading-progress">
+                            <div class="progress-bar" id="progressBar"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Error Message -->
+            <div class="error-message hidden" id="errorMessage">
+                <div class="error-content">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h3>Gagal Memuat Data</h3>
+                    <p>Terjadi kesalahan saat mengambil data bencana. Silakan coba lagi.</p>
+                    <button class="btn btn-primary" onclick="retryLoadData()">🔄 Coba Lagi</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Disaster Detail Modal -->
+    <div class="modal" id="disasterModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Detail Bencana</h3>
+                <button class="modal-close" onclick="closeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Dynamic content -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal()">Tutup</button>
+                <button class="btn btn-primary" onclick="shareDisaster()">Bagikan Info</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css" />
+    <script src="script.js"></script>
+</body>
+</html>
